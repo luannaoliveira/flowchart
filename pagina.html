@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITULO__</title>
+<style>
+:root{--roxo:#A100FF;--roxo-esc:#7500C0;--fundo:#f6f7f9;--borda:#e1e4ea;--texto:#1b1f24;--suave:#5b6470}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:var(--texto);background:var(--fundo)}
+#app{display:grid;grid-template-columns:300px 1fr auto;height:100vh}
+aside#lista{border-right:1px solid var(--borda);background:#fff;display:flex;flex-direction:column;min-height:0}
+.marca{padding:16px 16px 12px;border-bottom:1px solid var(--borda)}
+.marca b{font-size:15px;display:block}
+.marca span{font-size:12px;color:var(--suave)}
+.marca .versao{display:block;margin-top:6px;font-size:11.5px;color:var(--roxo-esc);background:#f3e8ff;border-radius:4px;padding:3px 6px}
+.marca .barra{height:3px;width:36px;background:var(--roxo);border-radius:2px;margin-bottom:10px}
+#busca{margin:12px 16px 8px;padding:8px 10px;border:1px solid var(--borda);border-radius:6px;font:inherit;font-size:13px;width:calc(100% - 32px)}
+#busca:focus{outline:2px solid var(--roxo);outline-offset:-1px;border-color:transparent}
+#itens{overflow:auto;flex:1;padding:0 8px 12px}
+.grupo{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--suave);padding:14px 8px 6px}
+.item{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1.3}
+.item:hover{background:#f1f2f5}
+.item.atual{background:#f3e8ff;color:var(--roxo-esc);font-weight:600}
+.item small{color:var(--suave);font-weight:400;white-space:nowrap}
+.item .em{display:block;color:var(--suave);font-size:11.5px;font-weight:400}
+#rodapeVer{border-top:1px solid var(--borda);padding:8px 16px;font-size:11.5px;color:var(--roxo-esc);background:#faf5ff}
+#avisos{border-top:1px solid var(--borda);padding:10px 16px;font-size:12px;color:#8a4b00;background:#fffaf0;max-height:30vh;overflow:auto}
+#avisos summary{cursor:pointer;font-weight:600}
+#avisos li{margin:4px 0}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topo{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--borda);background:#fff}
+.topo h1{font-size:16px;margin:0 8px 0 4px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo h1 small{font-weight:400;color:var(--suave);font-size:12px;margin-left:8px}
+button{font:inherit;font-size:13px;border:1px solid var(--borda);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;color:var(--texto)}
+button:hover{border-color:#c7ccd4;background:#f8f9fb}
+button:disabled{opacity:.45;cursor:default}
+button.prim{background:var(--roxo);border-color:var(--roxo);color:#fff}
+button.prim:hover{background:var(--roxo-esc)}
+#tela{flex:1;position:relative;overflow:hidden;background:#fff;cursor:grab}
+#tela.arrastando{cursor:grabbing}
+#tela svg{width:100%;height:100%;display:block;user-select:none}
+@keyframes sumir{to{opacity:0;visibility:hidden}}
+.dica{animation:sumir .6s ease 6s forwards;position:absolute;right:12px;top:10px;font-size:11.5px;color:var(--suave);background:rgba(255,255,255,.9);padding:3px 8px;border-radius:4px;pointer-events:none}
+.no.sel>rect:first-of-type,.no.sel>polygon{stroke:var(--roxo)!important;stroke-width:3.2!important}
+.no.achado>rect:first-of-type,.no.achado>polygon{stroke:#e0a800!important;stroke-width:3.2!important}
+.esmaecer .no:not(.sel):not(.viz){opacity:.35}
+.esmaecer .seta:not(.ativa):not(.dentro){opacity:.2}
+.seta.ativa{stroke:var(--roxo)!important;stroke-width:2.4!important}
+.no[data-link]:hover>rect:first-of-type,.no[data-link]:hover>polygon{stroke-width:2.6}
+aside#det{width:330px;border-left:1px solid var(--borda);background:#fff;overflow:auto;padding:16px;font-size:13px}
+aside#det.fechado{display:none}
+#det h2{font-size:15px;margin:0 0 6px;word-break:break-word}
+.chip{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:10px;border:1px solid;margin-bottom:12px}
+#det table{width:100%;border-collapse:collapse;margin-top:8px}
+#det td{white-space:pre-line}
+#det td{border-top:1px solid #eef0f3;padding:5px 4px;vertical-align:top;word-break:break-word;font-size:12px}
+#det td:first-child{color:var(--suave);width:38%}
+#det h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave);margin:16px 0 4px}
+#det .vazio{color:var(--suave)}
+#det a{color:var(--roxo-esc);cursor:pointer;text-decoration:none}
+#det a:hover{text-decoration:underline}
+#det select{width:100%;font:inherit;font-size:13px;padding:5px;border:1px solid var(--borda);border-radius:6px}
+#det label.chk{display:flex;gap:6px;align-items:center;padding:3px 0;cursor:pointer}
+#det label.chk small{color:var(--suave)}
+#det hr{border:0;border-top:1px solid var(--borda);margin:14px 0}
+#simPats{max-height:38vh;overflow:auto;border:1px solid #eef0f3;border-radius:6px;padding:4px 8px}
+
+/* comparação de versões */
+#rel{position:absolute;inset:0;overflow:auto;background:#f7f8fa;cursor:auto;z-index:2}
+.rel-in{max-width:1100px;margin:0 auto;padding:22px 28px 60px}
+.rel-in h2{margin:0 0 6px;font-size:20px}
+.rel-in h3{margin:26px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--suave)}
+.versoes{font-size:13px;line-height:1.7}.versoes span{display:inline-block;width:52px;color:var(--suave)}
+.cartoes{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.cartoes div{background:#fff;border:1px solid var(--borda);border-radius:8px;padding:8px 14px;font-size:12px;color:var(--suave)}
+.cartoes b{display:block;font-size:20px;color:#1b1f24}
+#relBusca{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--borda);border-radius:6px;margin:6px 0}
+.bloco,.proc{background:#fff;border:1px solid var(--borda);border-radius:8px;padding:8px 12px;margin:6px 0}
+.proc>summary{cursor:pointer;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.proc>summary small{color:var(--suave)}
+.proc>summary button{margin-left:auto}
+ul.mud{margin:6px 0 8px;padding-left:18px;font-size:12.5px}
+ul.mud li{margin:2px 0}ul.mud li.novo{color:#2b8a3e}ul.mud li.removido{color:#c92a2a}ul.mud li.alterado{color:#b35c00}
+.selo-est{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;border-radius:9px;padding:1px 7px;color:#fff;background:#868e96;vertical-align:middle}
+.selo-est.novo{background:#2f9e44}.selo-est.removido{background:#c92a2a}.selo-est.alterado{background:#e67700}
+details.df{margin:6px 0;border:1px solid #eef0f3;border-radius:6px;background:#fff}
+details.df>summary{cursor:pointer;padding:5px 8px;font-size:12px}
+details.df .msg{color:var(--suave)}
+pre.diff{margin:0;padding:6px 0;font:11.5px/1.45 Consolas,'Courier New',monospace;overflow:auto;max-height:420px;background:#fbfbfc;border-top:1px solid #eef0f3}
+pre.diff span{display:block;padding:0 10px;white-space:pre}
+pre.diff .mais{background:#e6ffec;color:#055d20}pre.diff .menos{background:#ffebe9;color:#82071e}
+pre.diff .salto{color:#8a94a3;background:#f1f3f5}pre.diff .arq{font-weight:700;background:#eef0f3;color:#1b1f24}
+#det pre.diff{max-height:300px}
+g.no.mud-alterado > :is(rect,polygon,ellipse):first-of-type{stroke:#e67700 !important;stroke-width:3px !important}
+g.no.mud-novo > :is(rect,polygon,ellipse):first-of-type{stroke:#2f9e44 !important;stroke-width:3px !important}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="lista">
+    <div class="marca"><div class="barra"></div><b>Flowchart</b><span>__SUBTITULO__</span></div>
+    <input id="busca" type="search" placeholder="Buscar task, process, function..." autocomplete="off">
+    <div id="itens"></div>
+    <div id="avisos" hidden></div>
+    <div id="rodapeVer" hidden></div>
+  </aside>
+  <main>
+    <div class="topo">
+      <button id="voltar" title="Voltar (Alt+←)">←</button>
+      <h1 id="titulo"></h1>
+      <button id="menos" title="Diminuir zoom">−</button>
+      <button id="mais" title="Aumentar zoom">+</button>
+      <button id="ajustar" title="Ajustar à tela (0)">Ajustar</button>
+      <button id="baixar" title="Baixar esta visão em SVG">Baixar SVG</button>
+      <button id="painel" title="Mostrar/ocultar detalhes">Detalhes</button>
+    </div>
+    <div id="tela"><div class="dica">Arraste para mover · roda do mouse para zoom · clique para detalhes · clique duplo em ↗ para abrir o fluxo</div></div>
+  </main>
+  <aside id="det"></aside>
+</div>
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+const D = JSON.parse(document.getElementById('dados').textContent);
+const S = D.sim && D.sim.modos && Object.keys(D.sim.modos).length ? D.sim : null;
+if (S){
+  const pos = D.visoes.findIndex(v => v.id === 'geral') + 1;
+  D.visoes.splice(pos, 0, {id: '__sim', titulo: 'Fluxo de um pedido', grupo: 'Visão geral', descricao: '', qtd: '', svg: '', nos: {}, arestas: []});
+}
+if (D.comparacao){
+  const r = D.comparacao.resumo;
+  D.visoes.unshift({id: '__mud', titulo: 'Alterações', grupo: 'Comparação de versões', descricao: '', qtd: r.alterados + r.novos + r.removidos, svg: '', nos: {}, arestas: []});
+}
+const V = Object.fromEntries(D.visoes.map(v => [v.id, v]));
+const $ = s => document.querySelector(s);
+const tela = $('#tela'), itens = $('#itens'), det = $('#det');
+let atual = null, svg = null, vb0 = null, vb = null, selecionado = null;
+
+function esc(s){return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function listar(filtro){
+  filtro = (filtro || '').trim().toLowerCase();
+  let h = '';
+  if (!filtro){
+    const grupos = {};
+    D.visoes.forEach(v => (grupos[v.grupo] = grupos[v.grupo] || []).push(v));
+    for (const g of Object.keys(grupos)){
+      h += `<div class="grupo">${esc(g)} (${grupos[g].length})</div>`;
+      grupos[g].forEach(v => h += `<div class="item${v.id===atual?' atual':''}" data-v="${esc(v.id)}"><span>${esc(v.titulo)}</span><small>${v.qtd}</small></div>`);
+    }
+  } else {
+    const vs = D.visoes.filter(v => v.titulo.toLowerCase().includes(filtro));
+    const ns = D.indice.filter(n => n.r.toLowerCase().includes(filtro)).slice(0, 300);
+    if (vs.length){ h += `<div class="grupo">Fluxos (${vs.length})</div>`;
+      vs.forEach(v => h += `<div class="item" data-v="${esc(v.id)}"><span>${esc(v.titulo)}<span class="em">${esc(v.grupo)}</span></span></div>`); }
+    if (ns.length){ h += `<div class="grupo">Elementos (${ns.length})</div>`;
+      ns.forEach(n => h += `<div class="item" data-v="${esc(n.v)}" data-n="${esc(n.i)}"><span>${esc(n.r)}<span class="em">${esc(n.t)} · em ${esc(V[n.v].titulo)}${V[n.v].grupo.startsWith('Fulfillment mode: ') ? ' (' + esc(V[n.v].grupo.slice(18)) + ')' : ''}</span></span></div>`); }
+    if (!vs.length && !ns.length) h = '<div class="grupo">Nada encontrado</div>';
+  }
+  itens.innerHTML = h;
+}
+
+function abrir(id, noId, semHistorico){
+  const v = V[id]; if (!v) return;
+  if (id === '__sim') desenharSim();
+  if (!semHistorico && location.hash.slice(1) !== encodeURIComponent(id)) history.pushState(null, '', '#' + encodeURIComponent(id));
+  atual = id; selecionado = null;
+  tela.querySelectorAll('#rel').forEach(x => x.remove());
+  $('#baixar').disabled = id === '__mud';
+  if (id === '__mud'){
+    tela.querySelectorAll('svg').forEach(s => s.remove());
+    tela.insertAdjacentHTML('afterbegin', relatorio()); svg = null;
+    $('#titulo').innerHTML = 'Alterações<small>' + esc(CMP.de) + '  →  ' + esc(CMP.para) + '</small>';
+    listar($('#busca').value); $('#voltar').disabled = history.length < 2;
+    det.innerHTML = painelMud();
+    const alvo = noId || relAbrir; relAbrir = null;
+    if (alvo){ const d = [...tela.querySelectorAll('details.proc')].find(x => x.dataset.p === alvo); if (d){ d.open = true; d.querySelectorAll('details.df').forEach(x => x.open = true); d.scrollIntoView({block: 'start'}); } }
+    return;
+  }
+  $('#titulo').innerHTML = esc(v.titulo) + (id === '__sim' ? `<small>simulação · ${esc(simModo)} · ${simSel.size} produto(s)</small>` : `<small>${esc(v.grupo)} · ${v.qtd} elemento(s)</small>`);
+  tela.querySelectorAll('svg').forEach(s => s.remove());
+  tela.insertAdjacentHTML('afterbegin', v.svg);
+  svg = tela.querySelector('svg');
+  svg.removeAttribute('width'); svg.removeAttribute('height');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  vb0 = svg.getAttribute('viewBox').split(/\s+/).map(Number);
+  vb = vb0.slice(); aplicar();
+  listar($('#busca').value);
+  $('#voltar').disabled = history.length < 2;
+  marcarMudancas();
+  mostrar(noId || null);
+  if (noId){ const g = acharNo(noId); if (g) centralizar(g); }
+}
+
+function acharNo(id){ return [...svg.querySelectorAll('g.no')].find(g => g.dataset.id === id); }
+
+function aplicar(){ if (svg) svg.setAttribute('viewBox', vb.join(' ')); }
+function ajustar(){ if (!svg) return; vb = vb0.slice(); aplicar(); }
+function zoom(f, cx, cy){
+  if (!svg) return;
+  const r = svg.getBoundingClientRect();
+  const escala = Math.max(vb[2] / r.width, vb[3] / r.height);
+  const ox = (r.width - vb[2] / escala) / 2, oy = (r.height - vb[3] / escala) / 2;
+  const px = cx === undefined ? vb[0] + vb[2] / 2 : vb[0] + (cx - r.left - ox) * escala;
+  const py = cy === undefined ? vb[1] + vb[3] / 2 : vb[1] + (cy - r.top - oy) * escala;
+  const w = Math.min(Math.max(vb[2] * f, 80), vb0[2] * 8), h = vb[3] * (w / vb[2]);
+  vb = [px - (px - vb[0]) * (w / vb[2]), py - (py - vb[1]) * (h / vb[3]), w, h]; aplicar();
+}
+function centralizar(g){
+  const b = g.getBBox(), m = g.closest('svg > g') ? 56 : 0;
+  const w = Math.max(b.width * 4, Math.min(vb0[2], 900)), h = w * (vb0[3] / vb0[2]);
+  vb = [b.x + b.width / 2 - w / 2, b.y + m + b.height / 2 - h / 2, w, h]; aplicar();
+}
+
+function mostrar(id){
+  if (atual === '__mud'){ det.innerHTML = painelMud(); return; }
+  selecionado = id;
+  svg.classList.toggle('esmaecer', !!id);
+  svg.querySelectorAll('g.no').forEach(g => g.classList.remove('sel', 'viz'));
+  svg.querySelectorAll('path.seta').forEach(p => p.classList.remove('ativa', 'dentro'));
+  const v = V[atual];
+  if (!id && atual === '__sim'){ det.innerHTML = painelSim(); return; }
+  if (!id){
+    det.innerHTML = `<h2>${esc(v.titulo)}</h2><div class="chip" style="color:#5b6470;border-color:#c7ccd4">${esc(v.grupo)}</div>`
+      + (v.descricao ? `<p>${esc(v.descricao)}</p>` : '')
+      + `<p class="vazio">Clique num elemento do fluxo para ver os detalhes. Os que têm o selo ↗ abrem outro fluxo com clique duplo.</p>`
+      + (atual.startsWith('processo:') ? painelProcesso(atual.slice(9)) : '');
+    return;
+  }
+  const n = v.nos[id]; if (!n) return;
+  const g = acharNo(id); if (g) g.classList.add('sel');
+  if (id.includes('::')){ const pai = acharNo(id.split('::')[0]); if (pai) pai.classList.add('viz'); }
+  if (id.startsWith('fn:')){   // function selecionada: o process dela continua visível
+    svg.querySelectorAll('g.no').forEach(x => { if (x.dataset.id.startsWith(id + '::')) x.classList.add('viz'); });
+    svg.querySelectorAll('path.seta').forEach(p => { if ((p.dataset.de || '').startsWith(id + '::')) p.classList.add('dentro'); });
+  }
+  svg.querySelectorAll('path.seta').forEach(p => {
+    if (p.dataset.de === id || p.dataset.para === id){
+      p.classList.add('ativa');
+      const outro = p.dataset.de === id ? p.dataset.para : p.dataset.de;
+      const go = acharNo(outro); if (go) go.classList.add('viz');
+    }
+  });
+  const usos = D.indice.filter(x => x.r === n.r && !(x.v === atual && x.i === id));
+  let h = `<h2>${esc(n.r)}</h2><div class="chip" style="color:${n.cor};border-color:${n.cor}">${esc(n.t)}</div>`;
+  if (n.l && V[n.l]) h += `<p><button class="prim" data-abrir="${esc(n.l)}">Abrir ${esc(V[n.l].titulo)} →</button></p>`;
+  h += painelNoMud(id);
+  const ent = v.arestas.filter(a => a[1] === id), sai = v.arestas.filter(a => a[0] === id);
+  if (ent.length) h += '<h3>Vem de</h3>' + ent.map(a => `<div><a data-no="${esc(a[0])}">${esc(v.nos[a[0]]?.r || a[0])}</a>${a[2] ? ' <span class="vazio">(' + esc(a[2]) + ')</span>' : ''}</div>`).join('');
+  if (sai.length) h += '<h3>Segue para</h3>' + sai.map(a => `<div><a data-no="${esc(a[1])}">${esc(v.nos[a[1]]?.r || a[1])}</a>${a[2] ? ' <span class="vazio">(' + esc(a[2]) + ')</span>' : ''}</div>`).join('');
+  if (usos.length) h += '<h3>Também aparece em</h3>' + usos.slice(0, 30).map(x => `<div><a data-v="${esc(x.v)}" data-n="${esc(x.i)}">${esc(V[x.v].titulo)}</a> <span class="vazio">(${esc(V[x.v].grupo.replace('Fulfillment mode: ', ''))})</span></div>`).join('');
+  const ks = Object.keys(n.d || {});
+  h += '<h3>Detalhes</h3>' + (ks.length ? '<table>' + ks.map(k => `<tr><td>${esc(k)}</td><td>${esc(n.d[k])}</td></tr>`).join('') + '</table>' : '<p class="vazio">Sem detalhes no XML.</p>');
+  det.innerHTML = (atual === '__sim' ? painelSim() + '<hr>' : '') + h;
+}
+
+// ---------------------------------------------------------------- Fluxo de um pedido (simulação)
+let simModo = S ? Object.keys(S.modos)[0] : null, simSel = new Set();
+
+function painelSim(){
+  const pats = Object.keys(S.modos[simModo]).sort((a, b) => a.localeCompare(b));
+  return `<h2>Fluxo de um pedido</h2>
+  <p class="vazio">Escolha o fulfillment mode e marque os produtos (fulfillment patterns) que estão no pedido. As functions de todos entram juntas, as dependências entre eles são aplicadas e o desenho mostra a ordem de execução, como um orchestration plan.</p>
+  <h3>Fulfillment mode</h3>
+  <select id="simModo">${Object.keys(S.modos).map(m => `<option ${m === simModo ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+  <h3>Produtos no pedido</h3>
+  <div id="simPats">${pats.map(p => `<label class="chk"><input type="checkbox" value="${esc(p)}" ${simSel.has(p) ? 'checked' : ''}> ${esc(p)} <small>${S.modos[simModo][p].f.length} function(s)</small></label>`).join('')}</div>
+  <p><button id="simTodos">Marcar todos</button> <button id="simNenhum">Limpar</button></p>
+  <label class="chk"><input type="checkbox" id="simRed" ${simRedundantes ? 'checked' : ''}> Mostrar dependências já cobertas pelas etapas anteriores</label>
+  <p class="vazio">Cada caixa mostra, em etiquetas coloridas, os produtos que usam a function. Functions com o mesmo nome em produtos diferentes são um order component só (a decomposição deste cartridge é por function), então ele só começa quando tudo de que depende, em qualquer produto, terminou. As setas têm a cor do produto cujo orchestration plan define a dependência. Dependências vindas de produtos que não estão no pedido são ignoradas.</p>`;
+}
+
+function quebrarTexto(t, max){
+  const linhas = []; let atual = '';
+  for (let p of String(t).split(' ')){
+    while (p.length > max){ if (atual){ linhas.push(atual); atual = ''; } linhas.push(p.slice(0, max)); p = p.slice(max); }
+    if (atual && (atual + ' ' + p).length > max){ linhas.push(atual); atual = p; } else atual = atual ? atual + ' ' + p : p;
+  }
+  if (atual) linhas.push(atual);
+  return linhas.length ? linhas : [String(t)];
+}
+
+// cores dos produtos marcados (evita o roxo das caixas)
+const CORES_PROD = ['#0b7285', '#c2410c', '#2f9e44', '#1971c2', '#a61e4d', '#b8860b', '#087f5b', '#d6336c', '#495057', '#5c940d', '#1864ab', '#9c36b5'];
+let simRedundantes = false;
+function corProd(p){
+  const marcados = [...simSel].sort((a, b) => a.localeCompare(b));
+  const i = marcados.indexOf(p); return CORES_PROD[(i < 0 ? 0 : i) % CORES_PROD.length];
+}
+
+function desenharSim(){
+  const v = V['__sim']; const mm = S.modos[simModo];
+  const pats = [...simSel].filter(p => mm[p]).sort((a, b) => a.localeCompare(b));
+  const fns = new Map();
+  pats.forEach(p => mm[p].f.forEach(f => { if (!fns.has(f)) fns.set(f, []); fns.get(f).push(p); }));
+  // dependências: guarda em qual(is) produto(s) cada uma foi definida (orchestration plan do produto)
+  const porChave = new Map();
+  pats.forEach(p => mm[p].d.forEach(([prod, de, para, tipo]) => {
+    if (prod && !simSel.has(prod)) return;
+    if (!fns.has(de) || !fns.has(para) || de === para) return;
+    const k = de + '>' + para;
+    if (!porChave.has(k)) porChave.set(k, {de, para, tipo: tipo || '', prods: new Set(), origem: new Set()});
+    const x = porChave.get(k); x.prods.add(p); if (prod && prod !== p) x.origem.add(prod);
+  }));
+  const deps = [...porChave.values()];
+  const nomes = [...fns.keys()];
+  // dependência já garantida por outro caminho (a → … → b): o order component já espera por ela
+  const succ0 = new Map(nomes.map(n => [n, []])); deps.forEach(d => succ0.get(d.de).push(d.para));
+  const alcanca = (a, b, semDireta) => {
+    const vis = new Set([a]), pilha = succ0.get(a).filter(s => !(semDireta && s === b));
+    while (pilha.length){ const n = pilha.pop(); if (n === b) return true; if (vis.has(n)) continue; vis.add(n); pilha.push(...succ0.get(n)); }
+    return false;
+  };
+  deps.forEach(d => { d.coberta = alcanca(d.de, d.para, true); });
+  // camadas (caminho mais longo), tolerando ciclos
+  const grau = new Map(nomes.map(n => [n, 0])), succ = new Map(nomes.map(n => [n, []]));
+  deps.forEach(d => { succ.get(d.de).push(d.para); grau.set(d.para, grau.get(d.para) + 1); });
+  const camada = new Map(nomes.map(n => [n, 0])), feito = new Set(); let fila = nomes.filter(n => grau.get(n) === 0);
+  while (feito.size < nomes.length){
+    if (!fila.length) fila.push(nomes.find(x => !feito.has(x)));
+    const n = fila.shift(); if (feito.has(n)) continue; feito.add(n);
+    succ.get(n).forEach(s => { if (feito.has(s)) return; camada.set(s, Math.max(camada.get(s), camada.get(n) + 1)); grau.set(s, grau.get(s) - 1); if (grau.get(s) <= 0) fila.push(s); });
+  }
+  const niveis = [...new Set(camada.values())].sort((a, b) => a - b);
+  const passo = n => niveis.indexOf(camada.get(n)) + 1;
+  const varios = pats.length > 1;
+
+  // caixas: nome da function + etiquetas com os produtos que a usam
+  const M = 40, PAD = 14, GAPC = 130, GAPG = 36, LC = 7.4, CHIP_H = 17;
+  const chipW = p => p.length * 6.4 + 16;
+  const caixas = new Map();
+  nomes.forEach(n => {
+    const info = S.fn[n] || {p: null, fl: []};
+    const prods = fns.get(n);
+    const itens = info.fl.map(([nivel, t]) => ({nivel, linhas: quebrarTexto((nivel ? '↳ ' : '') + t, 54)}));
+    let larg = Math.max(280, n.length * 8.5 + 70, ...itens.map(i => Math.max(...i.linhas.map(l => l.length)) * LC + 28 + 18 * i.nivel + 2 * PAD));
+    const somaChips = prods.reduce((s, p) => s + chipW(p) + 6, 0);
+    if (somaChips + 52 > larg) larg = Math.min(Math.max(larg, somaChips + 52), 560);
+    // quebra as etiquetas em linhas
+    const chips = []; let cx = 42, linha = 0;
+    prods.forEach(p => { const w = chipW(p); if (cx + w > larg - 10 && cx > 42){ linha++; cx = 42; } chips.push({p, x: cx, linha, w}); cx += w + 6; });
+    const aviso = info.p ? '' : 'process não encontrado';
+    const cab = 34 + (linha + 1) * (CHIP_H + 4) + (aviso ? 14 : 0) + 4;
+    let y = cab + PAD; itens.forEach(i => { i.h = i.linhas.length * 16 + 14; i.w = larg - 2 * PAD - 18 * i.nivel; i.rx = PAD + 18 * i.nivel; i.ry = y; y += i.h + 8; });
+    caixas.set(n, {n, chips, aviso, cab, itens, w: larg, h: itens.length ? y - 8 + PAD : cab + 2, p: passo(n), info});
+  });
+  const colunas = new Map(); nomes.forEach(n => { const c = camada.get(n); if (!colunas.has(c)) colunas.set(c, []); colunas.get(c).push(n); });
+  let x = M, alt = 0; const col = new Map();
+  [...colunas.keys()].sort((a, b) => a - b).forEach(c => {
+    const lc = Math.max(...colunas.get(c).map(n => caixas.get(n).w)); col.set(c, [x, x + lc]);
+    let y = M; colunas.get(c).forEach(n => { const b = caixas.get(n); b.x = x + (lc - b.w) / 2; b.y = y; y += b.h + GAPG; });
+    alt = Math.max(alt, y - GAPG); x += lc + GAPC;
+  });
+  // setas (vizinhas: curva; distantes: por cima de tudo). As já cobertas por outro caminho só aparecem se pedido.
+  let nCima = 0; const setas = [];
+  deps.filter(d => simRedundantes || !d.coberta).forEach(d => {
+    const a = caixas.get(d.de), b = caixas.get(d.para); const y0 = a.y + 26, y1 = b.y + 26;
+    const prods = [...d.prods];
+    const cor = varios && prods.length === 1 ? corProd(prods[0]) : '#5b6470';
+    const quem = varios && prods.length < pats.length ? prods.join(', ') : '';
+    const rot = [quem, d.tipo].filter(Boolean).join(' · ');
+    if (niveis.indexOf(camada.get(d.para)) === niveis.indexOf(camada.get(d.de)) + 1){
+      const m = (b.x - (a.x + a.w)) / 2;
+      setas.push({d, cor, rot: d.tipo, perto: true, path: (dy) => `M${a.x + a.w},${y0 + dy} C${a.x + a.w + m},${y0 + dy} ${b.x - m},${y1 + dy} ${b.x},${y1 + dy}`, pos: [(a.x + a.w + b.x) / 2, (y0 + y1) / 2]});
+    } else {
+      nCima++; const k = nCima, desvio = 8 * ((k - 1) % 5);
+      const xs = col.get(camada.get(d.de))[1] + 22 + desvio, xt = col.get(camada.get(d.para))[0] - 22 - desvio;
+      setas.push({d, cor, rot, k, volta: camada.get(d.para) <= camada.get(d.de), path: (dy, faixa) => `M${a.x + a.w},${y0 + dy} L${xs},${y0 + dy} L${xs},${faixa} L${xt},${faixa} L${xt},${y1 + dy} L${b.x},${y1 + dy}`, pos: [(xs + xt) / 2, null]});
+    }
+  });
+  const desloc = nCima ? 20 * nCima + 16 : 0;
+  const rodape = (D.versoes || []).join(' | ');
+  const legenda = varios ? pats : [];
+  const larguraT = Math.max(x - GAPC + M, 700, rodape.length * 6.4 + 60), alturaT = alt + desloc + M + 56 + 20 + (legenda.length ? 30 : 0) + (rodape ? 24 : 0);
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${larguraT.toFixed(0)} ${alturaT.toFixed(0)}" font-family="'Segoe UI', Arial, sans-serif">`
+    + `<defs>${[...new Set(['#5b6470', '#c2410c', ...setas.map(t => t.cor)])].map(c => `<marker id="seta${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`
+    + `<rect width="100%" height="100%" fill="#fff"/>`
+    + `<text x="24" y="30" font-size="18" font-weight="600" fill="#1b1f24">Fluxo de um pedido · ${esc(simModo)}</text>`
+    + `<text x="24" y="48" font-size="12" fill="#5b6470">${pats.length ? esc(pats.join(', ')) : 'Marque os produtos do pedido no painel à direita.'}</text>`
+    + `<g transform="translate(0,56)">`;
+  const nos = {};
+  caixas.forEach(b => {
+    const y = b.y + desloc, id = 'fn:' + b.n;
+    const link = b.info.p && V['processo:' + b.info.p] ? 'processo:' + b.info.p : null;
+    o += `<g class="no fn" data-id="${esc(id)}"${link ? ` data-link="${esc(link)}"` : ''}><title>${esc(b.p + '. ' + b.n + ' — ' + fns.get(b.n).join(', '))}</title>`
+      + `<rect x="${b.x}" y="${y}" width="${b.w}" height="${b.h}" rx="10" fill="#fcf9ff" stroke="#7500C0" stroke-width="1.6"/>`
+      + `<path d="M${b.x},${y + b.cab} L${b.x},${y + 10} Q${b.x},${y} ${b.x + 10},${y} L${b.x + b.w - 10},${y} Q${b.x + b.w},${y} ${b.x + b.w},${y + 10} L${b.x + b.w},${y + b.cab} Z" fill="#f3e8ff"/>`
+      + (b.itens.length ? `<line x1="${b.x}" y1="${y + b.cab}" x2="${b.x + b.w}" y2="${y + b.cab}" stroke="#7500C0" stroke-opacity=".35"/>` : '')
+      + `<circle cx="${b.x + 22}" cy="${y + 26}" r="12" fill="#7500C0"/><text x="${b.x + 22}" y="${y + 30.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">${b.p}</text>`
+      + `<text x="${b.x + 42}" y="${y + 24}" font-size="13.5" font-weight="600" fill="#1b1f24">${esc(b.n)}</text>`
+      + b.chips.map(c => { const cy = y + 33 + c.linha * (CHIP_H + 4), cor = corProd(c.p);
+          return `<rect x="${b.x + c.x}" y="${cy}" width="${c.w}" height="${CHIP_H}" rx="8.5" fill="${cor}" fill-opacity=".12" stroke="${cor}" stroke-opacity=".6"/>`
+               + `<text x="${b.x + c.x + c.w / 2}" y="${cy + 12.5}" font-size="11" text-anchor="middle" fill="${cor}" font-weight="600">${esc(c.p)}</text>`; }).join('')
+      + (b.aviso ? `<text x="${b.x + 42}" y="${y + b.cab - 8}" font-size="11" fill="#c2410c">${esc(b.aviso)}</text>` : '')
+      + `</g>`;
+    const antes = deps.filter(d => d.para === b.n);
+    const det = {passo: String(b.p), produtos: fns.get(b.n).join(', '), process: b.info.p || 'não encontrado no .par'};
+    if (antes.length) det.aguarda = antes.map(d => d.de + ' (passo ' + passo(d.de) + ' · regra do ' + [...d.prods].join(', ')
+        + ([...d.origem].length ? ', function do ' + [...d.origem].join(', ') : '') + ')' + (d.tipo ? ' [' + d.tipo + ']' : '')).join('\n');
+    if (fns.get(b.n).length > 1)
+      det['order component'] = 'Um só para ' + fns.get(b.n).join(', ') + '. Só começa quando todas as functions de que ele depende, em qualquer um desses produtos, terminarem.';
+    const cobertas = antes.filter(d => d.coberta);
+    if (cobertas.length)
+      det['já coberto'] = cobertas.map(d => d.de + ' → já espera por ela pelo caminho das etapas anteriores').join('\n');
+    nos[id] = {r: b.n, t: 'Function · passo ' + b.p, cor: '#7500C0', l: link, d: det};
+    b.itens.forEach((it, j) => {
+      const iid = id + '::' + j, ix = b.x + it.rx, iy = y + it.ry;
+      o += `<g class="no" data-id="${esc(iid)}"><rect x="${ix}" y="${iy}" width="${it.w}" height="${it.h}" rx="10" fill="#fff" stroke="#b98ae8" stroke-width="1.6"/>`
+        + it.linhas.map((l, k) => `<text x="${ix + 12}" y="${iy + 7 + 12 + k * 16}" font-size="12.5" fill="#1b1f24">${esc(l)}</text>`).join('') + `</g>`;
+      nos[iid] = {r: it.linhas.join(' '), t: 'Fluxo (process)', cor: '#b98ae8', d: {function: b.n, produtos: fns.get(b.n).join(', ')}, l: null};
+    });
+  });
+  setas.forEach(s => {
+    const faixa = M - 20 * (s.k || 0) + desloc, cor = s.volta ? '#c2410c' : s.cor;
+    const traco = s.volta || s.d.coberta ? ' stroke-dasharray="6 4"' : '';
+    o += `<path class="seta" data-de="${esc('fn:' + s.d.de)}" data-para="${esc('fn:' + s.d.para)}" d="${s.path(desloc, faixa)}" fill="none" stroke="${cor}" stroke-width="${s.d.coberta ? 1.2 : 1.6}"${traco}${s.d.coberta ? ' stroke-opacity=".6"' : ''} marker-end="url(#seta${cor.slice(1)})"><title>${esc(s.d.de + ' → ' + s.d.para + ' (regra do ' + [...s.d.prods].join(', ') + ')' + (s.d.coberta ? ' — já coberta pelas etapas anteriores' : ''))}</title></path>`;
+    if (s.rot){
+      const ry = s.pos[1] === null ? faixa : s.pos[1] + desloc, w = s.rot.length * 6.3 + 12;
+      o += `<rect x="${s.pos[0] - w / 2}" y="${ry - 16}" width="${w}" height="15" rx="4" fill="#fff" fill-opacity=".92"/><text x="${s.pos[0]}" y="${ry - 5}" font-size="11" font-weight="600" text-anchor="middle" fill="${cor}">${esc(s.rot)}</text>`;
+    }
+  });
+  o += `</g>`;
+  if (legenda.length){
+    let lx = 24; const ly = alturaT - (rodape ? 24 : 0) - 26;
+    o += `<text x="${lx}" y="${ly + 12}" font-size="11.5" fill="#5b6470">Produtos:</text>`; lx += 62;
+    legenda.forEach(p => { const cor = corProd(p); o += `<rect x="${lx}" y="${ly + 2}" width="14" height="12" rx="3" fill="${cor}" fill-opacity=".15" stroke="${cor}"/><text x="${lx + 19}" y="${ly + 12}" font-size="11.5" fill="${cor}">${esc(p)}</text>`; lx += 19 + p.length * 6.6 + 18; });
+    if (deps.some(d => d.coberta)) o += `<text x="${lx + 8}" y="${ly + 12}" font-size="11.5" fill="#5b6470">${simRedundantes ? '- - - dependência já coberta pelas etapas anteriores' : '(dependências já cobertas pelas etapas anteriores estão ocultas)'}</text>`;
+  }
+  if (rodape) o += `<line x1="24" y1="${alturaT - 24}" x2="${larguraT - 24}" y2="${alturaT - 24}" stroke="#e1e4ea"/><text x="24" y="${alturaT - 8}" font-size="11" fill="#7500C0">Cartridge: ${esc(rodape)}</text>`;
+  o += `</svg>`;
+  v.svg = o; v.nos = nos; v.qtd = nomes.length;
+  v.arestas = deps.map(d => ['fn:' + d.de, 'fn:' + d.para, [[...d.prods].join(', '), d.tipo].filter(Boolean).join(' · ')]);
+}
+
+// ---------------------------------------------------------------- Comparação de versões e histórico
+const CMP = D.comparacao || null, HIS = D.historico && D.historico.processos ? D.historico : null;
+const NOME_EST = {novo: 'novo', removido: 'removido', alterado: 'alterado'};
+let relAbrir = null;
+
+function diffHtml(l){
+  if (!l || !l.length) return '<p class="vazio">Sem diferenças de texto.</p>';
+  return '<pre class="diff">' + l.map(([op, t]) => {
+    const c = op === '+' ? 'mais' : op === '-' ? 'menos' : op === '@' ? 'salto' : op === 'f' ? 'arq' : 'ctx';
+    const pre = op === '+' ? '+ ' : op === '-' ? '- ' : op === '@' || op === 'f' ? '' : '  ';
+    return `<span class="${c}">${esc(pre + t)}</span>`;
+  }).join('') + '</pre>';
+}
+function selo(e){ return `<span class="selo-est ${e}">${NOME_EST[e] || esc(e)}</span>`; }
+function listaMud(m){ return '<ul class="mud">' + m.map(x => `<li class="${x[0]}">${esc(x[1])}</li>`).join('') + '</ul>'; }
+function blocoDiffs(diffs, aberto){
+  return diffs.map(df => `<details class="df"${aberto ? ' open' : ''}><summary>${selo(df.e)} ${esc(df.t)}</summary>${diffHtml(df.l)}</details>`).join('');
+}
+function commitsHtml(c){
+  return c.map((x, i) => `<details class="df"${i === 0 ? ' open' : ''}><summary><b>${esc(x.data)}</b> · ${esc(x.autor)} · <code>${esc(x.id)}</code><br><span class="msg">${esc(x.msg)}</span></summary>${x.l ? diffHtml(x.l) : '<p class="vazio">Diff só dos 3 commits mais recentes.</p>'}</details>`).join('');
+}
+
+function relatorio(){
+  const r = CMP.resumo, ps = Object.entries(CMP.processos);
+  const ordem = {alterado: 0, novo: 1, removido: 2};
+  ps.sort((a, b) => (ordem[a[1].e] - ordem[b[1].e]) || a[0].localeCompare(b[0]));
+  let h = `<div id="rel"><div class="rel-in"><h2>Alterações entre as versões</h2>
+    <p class="versoes"><span>Antes</span> ${esc(CMP.de)}<br><span>Agora</span> ${esc(CMP.para)}</p>
+    <div class="cartoes"><div><b>${r.alterados}</b>process(es) alterado(s)</div><div><b>${r.novos}</b>novo(s)</div><div><b>${r.removidos}</b>removido(s)</div><div><b>${r.orq}</b>mudança(s) na orquestração</div><div><b>${r.outros}</b>outro(s) arquivo(s)</div></div>
+    <input id="relBusca" type="search" placeholder="Filtrar por process, task, fila, arquivo..." autocomplete="off">`;
+  h += `<h3>Orquestração (fulfillment patterns e functions)</h3>`;
+  h += CMP.orq.length ? CMP.orq.map(o => `<div class="bloco filtro"><b>${esc(o.p)}</b>${o.modo ? ' <span class="vazio">· ' + esc(o.modo) + '</span>' : ''}${listaMud(o.m)}</div>`).join('') : '<p class="vazio">Nenhuma mudança.</p>';
+  h += `<h3>Processes (${ps.length})</h3>`;
+  h += ps.length ? ps.map(([p, x]) => {
+    const pg = V['processo:' + p] ? `<button class="prim" data-abrir="processo:${esc(p)}">Abrir o process ↗</button>` : '';
+    return `<details class="proc filtro" data-p="${esc(p)}"><summary>${selo(x.e)} <b>${esc(p)}</b>${x.desc ? ' <span class="vazio">— ' + esc(x.desc) + '</span>' : ''} <small>${x.m.length} mudança(s)</small> ${pg}</summary>
+      ${listaMud(x.m)}${x.rem.length ? '<p class="vazio">Removidas desta versão: ' + esc(x.rem.join(', ')) + '</p>' : ''}${blocoDiffs(x.diffs, false)}</details>`;
+  }).join('') : '<p class="vazio">Nenhum process mudou.</p>';
+  h += `<h3>Outros arquivos (${r.outros})</h3>`;
+  h += CMP.arquivos.length ? `<div class="filtro">${blocoDiffs(CMP.arquivos, false)}</div>` : '<p class="vazio">Nenhum.</p>';
+  if (r.outros > CMP.arquivos.length) h += `<p class="vazio">Mostrando ${CMP.arquivos.length} de ${r.outros}.</p>`;
+  return h + '</div></div>';
+}
+
+function painelMud(){
+  return `<h2>Alterações</h2><div class="chip" style="color:#b8860b;border-color:#b8860b">Comparação de versões</div>
+  <p><b>Antes:</b> ${esc(CMP.de)}</p><p><b>Agora:</b> ${esc(CMP.para)}</p>
+  <p class="vazio">Compara o .par anterior com o atual: tasks e ligações de cada process, filas, definição das tasks, automações (automationMap) e as XQuery do resources.zip. A versão do cartridge escrita dentro dos XML é ignorada para não acusar tudo como alterado.</p>
+  <p class="vazio">Nos desenhos, o que mudou fica com contorno e selo <span class="selo-est alterado">alterado</span> ou <span class="selo-est novo">novo</span>.</p>`;
+}
+
+/// Contorno + selo nos elementos que mudaram (process aberto e fluxos que levam a processes alterados).
+function marcarMudancas(){
+  if (!svg || !CMP) return;
+  const pc = atual.startsWith('processo:') ? CMP.processos[atual.slice(9)] : null;
+  svg.querySelectorAll('g.no').forEach(g => {
+    let est = pc && pc.nos[g.dataset.id] ? pc.nos[g.dataset.id] : null;
+    const l = g.dataset.link;
+    if (!est && l && l.startsWith('processo:') && CMP.processos[l.slice(9)]) est = CMP.processos[l.slice(9)].e === 'novo' ? 'novo' : 'alterado';
+    if (!est) return;
+    g.classList.add('mud-' + est);
+    const b = g.getBBox(), ns = 'http://www.w3.org/2000/svg', txt = est === 'novo' ? 'NOVO' : 'ALTERADO', w = txt.length * 6.6 + 10;
+    const s = document.createElementNS(ns, 'g'); s.setAttribute('class', 'selo-mud');
+    s.innerHTML = `<rect x="${b.x + b.width - w + 4}" y="${b.y - 9}" width="${w}" height="15" rx="7.5" fill="${est === 'novo' ? '#2f9e44' : '#e67700'}"/><text x="${b.x + b.width - w / 2 + 4}" y="${b.y + 2}" font-size="9.5" font-weight="700" text-anchor="middle" fill="#fff">${txt}</text>`;
+    g.appendChild(s);
+  });
+}
+
+/// Trecho do painel do process (sem elemento selecionado): mudanças desta versão e histórico do repositório.
+function painelProcesso(pid){
+  let h = '';
+  const pc = CMP && CMP.processos[pid];
+  if (pc) h += `<h3>Mudou desde a versão anterior</h3>${listaMud(pc.m)}${pc.rem.length ? '<p class="vazio">Removidas: ' + esc(pc.rem.join(', ')) + '</p>' : ''}<p><button data-mud="${esc(pid)}">Ver os diffs ↗</button></p>`;
+  else if (CMP) h += `<h3>Mudou desde a versão anterior</h3><p class="vazio">Nada mudou neste process.</p>`;
+  const hp = HIS && HIS.processos[pid];
+  if (hp) h += `<h3>Histórico (${HIS.tipo === 'git' ? 'Git' : 'SVN'})</h3><p class="vazio">Última alteração: <b>${esc(hp.c[0].data)}</b> por <b>${esc(hp.c[0].autor)}</b></p>${commitsHtml(hp.c)}<p class="vazio">Arquivos: ${esc(hp.arquivos.join(', '))}</p>`;
+  else if (HIS) h += `<h3>Histórico</h3><p class="vazio">Nenhum arquivo deste process foi encontrado no repositório.</p>`;
+  return h;
+}
+
+/// Trecho do painel de um elemento do process: o que mudou nele.
+function painelNoMud(id){
+  if (!CMP || !atual.startsWith('processo:')) return '';
+  const pc = CMP.processos[atual.slice(9)]; if (!pc) return '';
+  const m = pc.m.filter(x => x[2] === id), dfs = pc.diffs.filter(d => d.no === id);
+  if (!m.length && !dfs.length) return '';
+  return `<h3>O que mudou ${selo(pc.nos[id] || 'alterado')}</h3>${listaMud(m)}${blocoDiffs(dfs, true)}`;
+}
+
+// eventos
+tela.addEventListener('input', e => {
+  if (e.target.id !== 'relBusca') return;
+  const f = e.target.value.trim().toLowerCase();
+  tela.querySelectorAll('#rel .filtro').forEach(x => { x.hidden = !!f && !x.textContent.toLowerCase().includes(f); });
+});
+itens.addEventListener('click', e => { const it = e.target.closest('.item'); if (it) abrir(it.dataset.v, it.dataset.n); });
+det.addEventListener('change', e => {
+  if (e.target.id === 'simRed'){ simRedundantes = e.target.checked; abrir('__sim', null, true); return; }
+  if (e.target.id === 'simModo'){ simModo = e.target.value; simSel = new Set(); abrir('__sim', null, true); return; }
+  if (e.target.closest && e.target.closest('#simPats')){
+    if (e.target.checked) simSel.add(e.target.value); else simSel.delete(e.target.value);
+    abrir('__sim', null, true);
+  }
+});
+det.addEventListener('click', e => {
+  if (e.target.id === 'simTodos'){ simSel = new Set(Object.keys(S.modos[simModo])); abrir('__sim', null, true); return; }
+  if (e.target.id === 'simNenhum'){ simSel = new Set(); abrir('__sim', null, true); return; }
+  const b = e.target.closest('[data-abrir]'); if (b) return abrir(b.dataset.abrir);
+  const bm = e.target.closest('[data-mud]'); if (bm){ relAbrir = bm.dataset.mud; return abrir('__mud'); }
+  const a = e.target.closest('a'); if (!a) return;
+  if (a.dataset.v) return abrir(a.dataset.v, a.dataset.n);
+  if (a.dataset.no){ mostrar(a.dataset.no); const g = acharNo(a.dataset.no); if (g) centralizar(g); }
+});
+$('#busca').addEventListener('input', e => {
+  listar(e.target.value);
+  const f = e.target.value.trim().toLowerCase();
+  if (svg) svg.querySelectorAll('g.no').forEach(g => g.classList.toggle('achado', !!f && (V[atual].nos[g.dataset.id]?.r || '').toLowerCase().includes(f)));
+});
+$('#mais').onclick = () => zoom(0.8); $('#menos').onclick = () => zoom(1.25); $('#ajustar').onclick = ajustar;
+$('#voltar').onclick = () => history.back();
+$('#painel').onclick = () => det.classList.toggle('fechado');
+$('#baixar').onclick = () => {
+  const blob = new Blob([V[atual].svg], {type: 'image/svg+xml'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = V[atual].titulo.replace(/[\\/:*?"<>|]+/g, '_') + '.svg'; a.click();
+};
+window.addEventListener('popstate', () => { const id = decodeURIComponent(location.hash.slice(1)); if (V[id]) abrir(id, null, true); });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === '0') ajustar(); if (e.key === '+' || e.key === '=') zoom(0.8); if (e.key === '-') zoom(1.25);
+  if (e.key === 'Escape') mostrar(null);
+});
+let arrasto = null, moveu = false;
+tela.addEventListener('wheel', e => { if (!svg) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : 0.87, e.clientX, e.clientY); }, {passive: false});
+tela.addEventListener('mousedown', e => { if (e.button || !svg) return; arrasto = [e.clientX, e.clientY, vb[0], vb[1]]; moveu = false; });
+window.addEventListener('mousemove', e => {
+  if (!arrasto) return;
+  const dx = e.clientX - arrasto[0], dy = e.clientY - arrasto[1];
+  if (Math.abs(dx) + Math.abs(dy) > 3){ moveu = true; tela.classList.add('arrastando'); }
+  const r = svg.getBoundingClientRect(), escala = Math.max(vb[2] / r.width, vb[3] / r.height);
+  vb[0] = arrasto[2] - dx * escala; vb[1] = arrasto[3] - dy * escala; aplicar();
+});
+window.addEventListener('mouseup', () => { arrasto = null; tela.classList.remove('arrastando'); });
+tela.addEventListener('click', e => {
+  const ba = e.target.closest('#rel [data-abrir]'); if (ba){ e.preventDefault(); return abrir(ba.dataset.abrir); }
+  if (e.target.closest('#rel')) return;
+  if (moveu) return;
+  const g = e.target.closest('g.no');
+  mostrar(g ? g.dataset.id : null);
+  if (g) det.classList.remove('fechado');
+});
+tela.addEventListener('dblclick', e => { const g = e.target.closest('g.no'); if (g && g.dataset.link && V[g.dataset.link]) abrir(g.dataset.link); });
+
+if ((D.versoes || []).length){ const r = $('#rodapeVer'); r.hidden = false; r.textContent = 'Cartridge: ' + D.versoes.join(' | '); }
+(D.versoes || []).forEach(t => document.querySelector('.marca').insertAdjacentHTML('beforeend', `<span class="versao" title="Versão do cartridge (META-INF/MANIFEST.MF)">${esc(t)}</span>`));
+if (D.avisos.length){
+  const a = $('#avisos'); a.hidden = false;
+  a.innerHTML = `<details><summary>Avisos (${D.avisos.length})</summary><ul>${D.avisos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
+}
+const inicial = decodeURIComponent(location.hash.slice(1));
+abrir(V[inicial] ? inicial : (V[D.inicial] ? D.inicial : D.visoes[0].id), null, true);
+</script>
+</body>
+</html>

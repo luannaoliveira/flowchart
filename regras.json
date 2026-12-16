@@ -1,0 +1,382 @@
+{
+  "_leia": "Regras que o Flowchart usa para reconhecer os elementos dos XML do cartridge. Os nomes são comparados sem namespace e sem diferenciar maiúsculas. Se o fluxograma vier vazio ou faltando ligações, rode 'Inspecionar estrutura' e ajuste estas listas.",
+  "processo": {
+    "tags": [
+      "process",
+      "processdefinition",
+      "workflowprocess"
+    ],
+    "xsi_types": [
+      "processtype"
+    ],
+    "nos": {
+      "task": "tarefa",
+      "processtask": "tarefa",
+      "taskactivity": "tarefa",
+      "taskstep": "tarefa",
+      "activity": "tarefa",
+      "step": "tarefa",
+      "node": "tarefa",
+      "manualtask": "manual",
+      "automatedtask": "automacao",
+      "automationtask": "automacao",
+      "activationtask": "automacao",
+      "ruletask": "regra",
+      "rule": "regra",
+      "decision": "regra",
+      "timerdelay": "espera",
+      "timerdelaytask": "espera",
+      "eventdelay": "espera",
+      "eventdelaytask": "espera",
+      "delay": "espera",
+      "wait": "espera",
+      "subprocess": "subprocesso",
+      "processactivity": "subprocesso",
+      "subprocessactivity": "subprocesso",
+      "join": "juncao",
+      "merge": "juncao",
+      "fork": "divisao",
+      "split": "divisao",
+      "start": "inicio",
+      "startactivity": "inicio",
+      "end": "fim",
+      "endactivity": "fim",
+      "stop": "fim",
+      "exit": "fim"
+    },
+    "nos_contem": [
+      [
+        "subprocess",
+        "subprocesso"
+      ],
+      [
+        "delay",
+        "espera"
+      ],
+      [
+        "task",
+        "tarefa"
+      ],
+      [
+        "activity",
+        "tarefa"
+      ]
+    ],
+    "nao_sao_nos": [
+      "description",
+      "name",
+      "displayname",
+      "namespace",
+      "documentation",
+      "transitions",
+      "statuses",
+      "status",
+      "states",
+      "state",
+      "taskname",
+      "taskref",
+      "tasktype",
+      "starttask",
+      "firsttask",
+      "task-ref",
+      "subprocessname"
+    ],
+    "ref_attr": [
+      "task",
+      "taskName",
+      "taskRef",
+      "ref",
+      "subprocess",
+      "subProcess",
+      "process",
+      "processName"
+    ],
+    "ref_filho": [
+      "task",
+      "taskName",
+      "taskRef",
+      "subprocess",
+      "subProcess",
+      "processName",
+      "process"
+    ],
+    "inicio_attr": [
+      "start",
+      "startTask",
+      "firstTask",
+      "startActivity",
+      "initialTask",
+      "initial"
+    ],
+    "inicio_filho": [
+      "start",
+      "startTask",
+      "firstTask",
+      "startActivity",
+      "initialTask"
+    ],
+    "transicao_contem": [
+      "transition",
+      "flow",
+      "outcome",
+      "next",
+      "link",
+      "connection"
+    ],
+    "destino_attr": [
+      "to",
+      "target",
+      "toActivity",
+      "toTask",
+      "toNode",
+      "destination",
+      "next",
+      "nextTask",
+      "targetActivity",
+      "targetTask",
+      "targetRef"
+    ],
+    "destino_filho": [
+      "to",
+      "target",
+      "toActivity",
+      "toTask",
+      "toNode",
+      "destination",
+      "next",
+      "nextTask",
+      "targetActivity",
+      "targetTask",
+      "targetRef"
+    ],
+    "origem_attr": [
+      "from",
+      "source",
+      "fromActivity",
+      "fromTask",
+      "fromNode",
+      "sourceActivity",
+      "sourceTask",
+      "sourceRef"
+    ],
+    "origem_filho": [
+      "from",
+      "source",
+      "fromActivity",
+      "fromTask",
+      "fromNode",
+      "sourceActivity",
+      "sourceTask",
+      "sourceRef"
+    ],
+    "origem_neto": [
+      "activity",
+      "task",
+      "node",
+      "step",
+      "name",
+      "ref"
+    ],
+    "rotulo_attr": [
+      "status",
+      "result",
+      "outcome",
+      "label",
+      "name",
+      "condition"
+    ],
+    "rotulo_filho": [
+      "status",
+      "result",
+      "outcome",
+      "label",
+      "condition"
+    ],
+    "descricao_attr": [
+      "description",
+      "displayName",
+      "label",
+      "descricao"
+    ],
+    "descricao_filho": [
+      "description",
+      "displayName",
+      "label",
+      "descricao",
+      "documentation"
+    ],
+    "nomes_de_fim": [
+      "end",
+      "fim",
+      "stop",
+      "exit",
+      "complete",
+      "completed",
+      "endprocess"
+    ]
+  },
+  "tarefa": {
+    "tags": [
+      "task",
+      "manualtask",
+      "automatedtask",
+      "automationtask",
+      "activationtask",
+      "ruletask",
+      "timerdelaytask",
+      "eventdelaytask",
+      "transformationtask",
+      "creationtask",
+      "taskdefinition"
+    ],
+    "tipo_por_palavra": [
+      [
+        "automat",
+        "automacao"
+      ],
+      [
+        "activation",
+        "automacao"
+      ],
+      [
+        "transformation",
+        "automacao"
+      ],
+      [
+        "manual",
+        "manual"
+      ],
+      [
+        "rule",
+        "regra"
+      ],
+      [
+        "timer",
+        "espera"
+      ],
+      [
+        "eventdelay",
+        "espera"
+      ],
+      [
+        "delay",
+        "espera"
+      ]
+    ],
+    "automacao_se_tiver_filho_contendo": [
+      "automation",
+      "plugin",
+      "automator"
+    ]
+  },
+  "orquestracao": {
+    "padrao_contem": [
+      "fulfillmentpattern",
+      "productspec",
+      "productspecification",
+      "orchestrationproductspec"
+    ],
+    "modo_contem": [
+      "fulfillmentmode"
+    ],
+    "padrao_heranca_filho": [
+      "extends",
+      "basepattern",
+      "parent",
+      "extendedpattern",
+      "base"
+    ],
+    "componente_ref_contem": [
+      "ordercomponent",
+      "function",
+      "component"
+    ],
+    "componente_def_contem": [
+      "ordercomponentspec",
+      "ordercomponentspecification",
+      "functionspec",
+      "ordercomponent"
+    ],
+    "componente_nao_contem": [
+      "dependency",
+      "duration",
+      "condition",
+      "property",
+      "mapping",
+      "decomposition"
+    ],
+    "dependencia_contem": [
+      "dependency",
+      "dependencies"
+    ],
+    "dep_origem": [
+      "from",
+      "fromComponent",
+      "fromOrderComponent",
+      "source",
+      "blocking",
+      "blockingComponent",
+      "predecessor",
+      "fromfunction"
+    ],
+    "dep_destino": [
+      "to",
+      "toComponent",
+      "toOrderComponent",
+      "target",
+      "waiting",
+      "waitingComponent",
+      "dependent",
+      "successor",
+      "tofunction"
+    ],
+    "dep_tipo": [
+      "type",
+      "dependencyType",
+      "kind"
+    ],
+    "componente_processo": ["executedByTask", 
+      "process",
+      "processName",
+      "executableProcess",
+      "orchestrationProcess",
+      "processRef"
+    ],
+    "tipo_componente_por_palavra": [
+      [
+        "function",
+        "funcao"
+      ],
+      [
+        "targetsystem",
+        "sistema"
+      ],
+      [
+        "granularity",
+        "granularidade"
+      ]
+    ],
+    "produto_contem": [
+      "productspec"
+    ],
+    "produto_padrao_filho": [
+      "fulfillmentPattern",
+      "fulfillmentPatternName",
+      "pattern"
+    ],
+    "ligar_componente_ao_processo_por_nome": true,
+    "sufixos_ignorados_na_comparacao": [
+      "function",
+      "functions",
+      "process",
+      "processo",
+      "orchestration",
+      "component",
+      "spec",
+      "task",
+      "fn",
+      "proc"
+    ],
+    "_leia_padrao": "Um elemento com um destes nomes vira fulfillment pattern quando tem order components, dependências ou fulfillment mode dentro. No XML interno do OSM o pattern costuma se chamar productSpec."
+  }
+}
